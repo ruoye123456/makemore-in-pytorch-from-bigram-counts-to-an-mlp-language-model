@@ -182,8 +182,13 @@ class MLP:
         x = x @ self.W2 + self.b2
         return x
 
-# Step 12 - evaluate_loss (not yet solved)
-# TODO: implement
+# Step 12 - evaluate_loss
+import torch
+import torch.nn.functional as F
+
+def evaluate_loss(model, X, Y):
+    """Mean cross-entropy of model(X) against Y, as a float, without gradients."""
+    return float(F.cross_entropy(model(X), Y))
 
 # Step 13 - train_mlp (not yet solved)
 # TODO: implement
