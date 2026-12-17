@@ -125,8 +125,22 @@ def train_neural_bigram(xs, ys, vocab_size, steps, lr, reg, seed):
             losses.append(loss.item())
     return W, losses
 
-# Step 9 - build_context_dataset (not yet solved)
-# TODO: implement
+# Step 9 - build_context_dataset
+import torch
+
+def build_context_dataset(words, stoi, block_size):
+    """Return (X, Y): '.'-padded rolling contexts of length block_size and the next-token ids."""
+    xs = []
+    ys = []
+    for w in words:
+        t = '.' + w + '.'
+        context = [0] * block_size 
+        for ch1, ch2 in zip(t, t[1:]):
+            context.append(stoi[ch1])
+            context = context[1:]
+            xs.append(context.copy())
+            ys.append(stoi[ch2])
+    return torch.as_tensor(xs,dtype=torch.long),torch.as_tensor(ys,dtype=torch.long)
 
 # Step 10 - split_words (not yet solved)
 # TODO: implement
