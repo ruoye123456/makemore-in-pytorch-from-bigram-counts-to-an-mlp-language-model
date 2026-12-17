@@ -22,8 +22,17 @@ def load_names():
     with open(path, encoding="utf-8") as f:
         return [line.strip().lower() for line in f if line.strip()]
 
-# Step 2 - build_vocab (not yet solved)
-# TODO: implement
+# Step 2 - build_vocab
+def build_vocab(words):
+    """Return (stoi, itos): '.' -> 0, the sorted characters -> 1, 2, ..."""
+    chars = sorted({ch for w in words for ch in w})
+    stoi, itos = {}, {}
+    for i, ch in enumerate(chars):
+        stoi[ch] = i + 1
+        itos[i + 1] = ch
+    stoi['.'] = 0
+    itos[0] = '.'
+    return stoi, itos
 
 # Step 3 - bigram_counts (not yet solved)
 # TODO: implement
