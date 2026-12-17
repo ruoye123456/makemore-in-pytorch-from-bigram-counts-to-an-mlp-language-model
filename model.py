@@ -48,8 +48,12 @@ def bigram_counts(words, stoi):
             N[i, j] += 1
     return N
 
-# Step 4 - bigram_probs (not yet solved)
-# TODO: implement
+# Step 4 - bigram_probs
+def bigram_probs(N, smoothing=1):
+    """Row-normalized float probabilities after adding `smoothing` to every count."""
+    P = N.float() + smoothing
+    P = P / P.sum(dim=1, keepdim=True)
+    return P
 
 # Step 5 - sample_bigram (not yet solved)
 # TODO: implement
