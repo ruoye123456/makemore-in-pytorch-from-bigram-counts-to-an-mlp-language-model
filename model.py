@@ -219,6 +219,29 @@ def train_mlp(model, X, Y, steps, batch_size, lr, seed):
 
     return losses
 
-# Step 14 - sample_mlp (not yet solved)
-# TODO: implement
+# Step 14 - sample_mlp
+import torch
+import torch.nn.functional as F
+
+def sample_mlp(model, itos, n, seed):
+    """Sample n names from the MLP, starting each from an all-'.' context."""
+    g = torch.Generator().manual_seed(seed)
+    names = []
+    for _ in range(n):
+        context = [0] * model.block_size
+        name = ""
+        with torch.no_grad():
+            while True:
+                x = torch.tensor([context])
+                logits = model(x)
+                p = F.softmax(logits)
+                ## 注意torch.multinomial返回的是张量
+                idx = torch.multinomial(p, 1, generator=g).item()
+                if idx == 0:
+                    break
+                else:
+                    name += itos[idx]
+                    context = context[1:] + [idx]
+        names.append(name)
+    return names
 
