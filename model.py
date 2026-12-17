@@ -153,8 +153,34 @@ def split_words(words, seed):
     n2 = int(0.9 * len(words))
     return words[:n1], words[n1:n2], words[n2:]
 
-# Step 11 - MLP (not yet solved)
-# TODO: implement
+# Step 11 - MLP
+import torch
+
+class MLP:
+    def __init__(self, vocab_size, block_size, emb_dim, hidden, seed):
+        """Draw C, W1, b1, W2, b2 (in that order) from one seeded generator; all require grad."""
+        g = torch.Generator().manual_seed(seed)
+        self.block_size = block_size
+        self.C = torch.randn((vocab_size,emb_dim),generator=g,requires_grad=True)
+        self.W1 = torch.randn((block_size*emb_dim,hidden),generator=g,requires_grad=True)
+        self.b1 = torch.randn((hidden,),generator=g,requires_grad=True)
+        self.W2 = torch.randn((hidden,vocab_size),generator=g,requires_grad=True)
+        self.b2 = torch.randn((vocab_size,),generator=g,requires_grad=True)
+
+    def parameters(self):
+        """[C, W1, b1, W2, b2]"""
+        return [self.C, self.W1, self.b1, self.W2, self.b2]
+
+    def __call__(self, X):
+        """(n, block_size) ids -> (n, vocab_size) logits."""
+        x = torch.as_tensor(X, dtype=torch.long)
+        n = x.shape[0]
+        ## 应该是先查表后展平
+        x = self.C[x]
+        x = x.view(n, -1)
+        x = torch.tanh(x @ self.W1 + self.b1)
+        x = x @ self.W2 + self.b2
+        return x
 
 # Step 12 - evaluate_loss (not yet solved)
 # TODO: implement
