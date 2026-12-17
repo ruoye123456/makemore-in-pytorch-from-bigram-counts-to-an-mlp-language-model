@@ -190,8 +190,34 @@ def evaluate_loss(model, X, Y):
     """Mean cross-entropy of model(X) against Y, as a float, without gradients."""
     return float(F.cross_entropy(model(X), Y))
 
-# Step 13 - train_mlp (not yet solved)
-# TODO: implement
+# Step 13 - train_mlp
+import torch
+import torch.nn.functional as F
+
+def train_mlp(model, X, Y, steps, batch_size, lr, seed):
+    """Minibatch gradient descent with lr, then lr / 10 for the second half; returns the losses."""
+    g = torch.Generator().manual_seed(seed)
+    params = model.parameters()
+    losses = []
+
+    for i in range(steps):
+        ix = torch.randint(0, X.shape[0], (batch_size,), generator=g)
+
+        logits = model(X[ix])
+        loss = F.cross_entropy(logits, Y[ix])
+
+        for p in params:
+            p.grad = None
+        loss.backward()
+
+        step_lr = lr if i < steps // 2 else lr / 10
+        with torch.no_grad():
+            for p in params:
+                p -= step_lr * p.grad
+                
+        losses.append(loss.item())
+
+    return losses
 
 # Step 14 - sample_mlp (not yet solved)
 # TODO: implement
