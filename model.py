@@ -142,8 +142,16 @@ def build_context_dataset(words, stoi, block_size):
             ys.append(stoi[ch2])
     return torch.as_tensor(xs,dtype=torch.long),torch.as_tensor(ys,dtype=torch.long)
 
-# Step 10 - split_words (not yet solved)
-# TODO: implement
+# Step 10 - split_words
+import random
+
+def split_words(words, seed):
+    """Shuffle a copy with random.Random(seed); return the 80/10/10 (train, dev, test) split."""
+    words = list(words)
+    random.Random(seed).shuffle(words)
+    n1 = int(0.8 * len(words))
+    n2 = int(0.9 * len(words))
+    return words[:n1], words[n1:n2], words[n2:]
 
 # Step 11 - MLP (not yet solved)
 # TODO: implement
